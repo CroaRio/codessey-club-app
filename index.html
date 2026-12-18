@@ -72,7 +72,7 @@
     button {
       border: 1px solid var(--line); background: var(--surface); color: var(--text);
       border-radius: 14px; padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
-      transition: transform 0.08s ease, background 0.15s ease;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
     }
     button:hover { background: var(--surface-soft); }
     button:active { transform: scale(0.98); }
@@ -85,6 +85,27 @@
       border-radius: 16px; padding: 11px 14px; font-size: 14px;
     }
     textarea { width: 100%; min-height: 96px; resize: vertical; }
+
+    /* Action Busy & Feedback */
+    .action-wrap { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    button.is-busy {
+      background: #cbd5e1 !important;
+      border-color: #cbd5e1 !important;
+      color: #475569 !important;
+      cursor: not-allowed !important;
+      pointer-events: none;
+    }
+    .action-feedback {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+    }
+    .action-feedback.show { opacity: 1; }
+    .action-feedback.done { color: var(--mint); }
+    .action-feedback.err { color: var(--rose); }
 
     /* Segmented Tabs */
     .seg-tabs {
@@ -216,7 +237,10 @@
       <button class="primary gate-btn" onclick="enterApp()">인증 후 입장하기</button>
       <div id="gateErr" class="err"></div>
       <hr style="border:none;border-top:1px solid var(--line);margin:18px 0 14px;" />
-      <button class="ghost" style="color:var(--indigo);" onclick="manageMembers()">⚙️ 등록 회원 명단 관리 (관리자)</button>
+      <div class="action-wrap" style="justify-content:center;">
+        <button class="ghost" style="color:var(--indigo);" onclick="manageMembers(event.currentTarget)">⚙️ 등록 회원 명단 관리 (관리자)</button>
+        <span class="action-feedback" aria-live="polite"></span>
+      </div>
     </div>
   </div>
 
@@ -240,7 +264,7 @@
     <header class="topbar">
       <div class="brand">
         <div class="brand-mark">
-            <img src="./images/logo.png" alt="동아리 로고" />
+          <img src="./images/logo.png" alt="동아리 로고" />
         </div>
         <div>
           <div class="brand-title-row">
@@ -251,7 +275,10 @@
         </div>
       </div>
       <div class="top-actions">
-        <button class="ghost" onclick="manageMembers()">회원관리</button>
+        <div class="action-wrap">
+          <button class="ghost" onclick="manageMembers(event.currentTarget)">회원관리</button>
+          <span class="action-feedback" aria-live="polite"></span>
+        </div>
         <span class="user-pill">👤 <span id="currentUserBadge">미확인</span></span>
         <button class="ghost" onclick="openGate()">전환</button>
         <button class="ghost" onclick="syncAll()">새로고침</button>
@@ -330,7 +357,10 @@
             <label class="muted" style="flex:1;">시작 시간 <input id="slotStart" type="time" value="10:00" style="width:100%;margin-top:4px;" /></label>
             <label class="muted" style="flex:1;">종료 시간 <input id="slotEnd" type="time" value="13:00" style="width:100%;margin-top:4px;" /></label>
           </div>
-          <button class="primary" style="width:100%;padding:13px;" onclick="addScheduleSlot()">+ 가능 시간 등록하기</button>
+          <div class="action-wrap" style="width:100%;">
+            <button class="primary" style="flex:1;padding:13px;" onclick="addScheduleSlot(event.currentTarget)">+ 가능 시간 등록하기</button>
+            <span class="action-feedback" aria-live="polite"></span>
+          </div>
         </div>
       </div>
     </section>
@@ -352,7 +382,10 @@
         </div>
         <textarea id="postContent" placeholder="게시판 내용을 입력하세요."></textarea>
         <div class="row" style="margin-top:10px;margin-bottom:0;justify-content:flex-end;">
-          <button class="primary" onclick="savePost()">+ 글 저장</button>
+          <div class="action-wrap">
+            <button id="postSaveBtn" class="primary" onclick="savePost(event.currentTarget)">+ 글 저장</button>
+            <span class="action-feedback" aria-live="polite"></span>
+          </div>
         </div>
       </div>
       <div id="postList"></div>
@@ -396,7 +429,10 @@
           <input id="txAmount" placeholder="금액 (예: 100,000)" oninput="formatCommaInput(this)" style="width:150px;" />
           <input id="txMemo" placeholder="내역 메모" style="flex:1;min-width:160px;" />
           <input id="txReceipt" type="file" accept="image/*" />
-          <button class="primary" onclick="saveTransaction()">+ 내역 추가</button>
+          <div class="action-wrap">
+            <button class="primary" onclick="saveTransaction(event.currentTarget)">+ 내역 추가</button>
+            <span class="action-feedback" aria-live="polite"></span>
+          </div>
         </div>
       </div>
 
@@ -414,7 +450,6 @@
   </div>
 
 <script>
-// 기존에 배포해 둔 Apps Script URL을 그대로 유지하세요.
 const API_URL = 'https://script.google.com/macros/s/AKfycbwGLdwxeQJN_28u1J3NOnZOD-DIVINt_SsdzdhU5_rK8mW-N6SWpxaZlZ33V3ipsAc2/exec';
 const BAR_COLORS = ['#4b47e6', '#ea8c00', '#0284c7', '#0d9488', '#7c3aed'];
 
@@ -424,6 +459,47 @@ const state = {
   calDate: new Date(), selectedDate: toYmd(new Date()),
   ledgerMode: 'all', ledgerMonth: new Date()
 };
+
+const feedbackTimers = new WeakMap();
+
+function setButtonFeedback(btn, text, status = '') {
+  if (!btn) return;
+  const label = btn.parentElement?.querySelector('.action-feedback');
+  if (!label) return;
+  clearTimeout(feedbackTimers.get(label));
+  label.textContent = text;
+  label.className = `action-feedback ${text ? 'show ' + status : ''}`;
+  if (status === 'done' || status === 'err') {
+    const timer = setTimeout(() => {
+      label.textContent = '';
+      label.className = 'action-feedback';
+    }, 2200);
+    feedbackTimers.set(label, timer);
+  }
+}
+
+async function runButtonAction(btn, task) {
+  if (btn?.dataset.busy === '1') return;
+  if (btn) {
+    btn.dataset.busy = '1';
+    btn.disabled = true;
+    btn.classList.add('is-busy');
+    setButtonFeedback(btn, '적용 중...', '');
+  }
+  try {
+    await task();
+    setButtonFeedback(btn, '적용 완료!', 'done');
+  } catch (err) {
+    setButtonFeedback(btn, '오류 발생', 'err');
+    throw err;
+  } finally {
+    if (btn) {
+      btn.dataset.busy = '0';
+      btn.disabled = false;
+      btn.classList.remove('is-busy');
+    }
+  }
+}
 
 function toYmd(d) {
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -447,11 +523,13 @@ function setStatus(msg) { document.getElementById('statusBar').textContent = msg
 
 async function apiGetAll() { return (await fetch(`${API_URL}?action=all`)).json(); }
 async function apiPost(payload) {
-  return (await fetch(API_URL, {
+  const data = await (await fetch(API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify(payload)
   })).json();
+  if (!data.ok) throw new Error(data.error || '요청 실패');
+  return data;
 }
 
 async function syncAll() {
@@ -486,11 +564,13 @@ function enterApp() {
   document.getElementById('gate').classList.add('hidden');
   document.getElementById('currentUserBadge').textContent = name;
 }
-async function manageMembers() {
+async function manageMembers(btn) {
   const input = prompt('등록 회원 이름을 쉼표로 입력하세요.', state.members.join(', '));
   if (input === null) return;
-  await apiPost({ action: 'saveMembers', members: input.split(',').map(s => s.trim()).filter(Boolean) });
-  await syncAll();
+  await runButtonAction(btn, async () => {
+    await apiPost({ action: 'saveMembers', members: input.split(',').map(s => s.trim()).filter(Boolean) });
+    await syncAll();
+  });
 }
 function switchTab(tab) {
   ['schedule', 'board', 'ledger'].forEach(t => {
@@ -566,6 +646,9 @@ function renderGantt() {
       bar.textContent = `${slot.start}~${slot.end}`;
       bar.onclick = async () => {
         if (!confirm(`${member}님의 ${slot.start}~${slot.end} 시간대를 삭제할까요?`)) return;
+        bar.textContent = '삭제 중...';
+        bar.style.background = '#94a3b8';
+        bar.style.pointerEvents = 'none';
         const params = new URLSearchParams({ action: 'deleteSchedule', id: slot.id });
         await fetch(`${API_URL}?${params.toString()}`);
         await syncAll();
@@ -578,27 +661,29 @@ function renderGantt() {
   });
 }
 
-async function addScheduleSlot() {
+async function addScheduleSlot(btn) {
   if (!state.user) return alert('먼저 회원 인증을 완료해 주세요.');
   const start = document.getElementById('slotStart').value;
   const end = document.getElementById('slotEnd').value;
   if (!start || !end || toMin(end) <= toMin(start)) {
     return alert('종료 시간은 시작 시간보다 늦어야 합니다.');
   }
-  const params = new URLSearchParams({
-    action: 'upsertSchedule',
-    id: String(Date.now()),
-    date: state.selectedDate,
-    member: state.user,
-    start,
-    end,
-    updatedAt: nowStamp()
+  await runButtonAction(btn, async () => {
+    const params = new URLSearchParams({
+      action: 'upsertSchedule',
+      id: String(Date.now()),
+      date: state.selectedDate,
+      member: state.user,
+      start,
+      end,
+      updatedAt: nowStamp()
+    });
+    setStatus('가능 시간 저장 중...');
+    const res = await fetch(`${API_URL}?${params.toString()}`);
+    const data = await res.json();
+    if (!data.ok) throw new Error('스케줄 저장 실패');
+    await syncAll();
   });
-  setStatus('가능 시간 저장 중...');
-  const res = await fetch(`${API_URL}?${params.toString()}`);
-  const data = await res.json();
-  if (!data.ok) return alert('스케줄 저장 실패');
-  await syncAll();
 }
 
 function resetPostForm() {
@@ -606,28 +691,31 @@ function resetPostForm() {
   document.getElementById('postTitle').value = '';
   document.getElementById('postContent').value = '';
   document.getElementById('postPinned').checked = false;
+  document.getElementById('postSaveBtn').textContent = '+ 글 저장';
 }
-async function savePost() {
+async function savePost(btn) {
   const idInput = document.getElementById('postId').value;
   const title = document.getElementById('postTitle').value.trim();
   const content = document.getElementById('postContent').value.trim();
   const pinned = document.getElementById('postPinned').checked;
   if (!title || !content) return alert('제목과 내용을 입력하세요.');
-  const existing = state.posts.find(p => String(p.id) === String(idInput));
-  const stamp = nowStamp();
-  await apiPost({
-    action: 'upsertPost',
-    item: {
-      id: existing ? existing.id : String(Date.now()),
-      title: pinned && !title.startsWith('📌') ? `📌 ${title}` : title,
-      content,
-      author: existing ? existing.author : state.user,
-      createdAt: existing ? existing.createdAt : stamp,
-      updatedAt: existing ? stamp : ''
-    }
+  await runButtonAction(btn, async () => {
+    const existing = state.posts.find(p => String(p.id) === String(idInput));
+    const stamp = nowStamp();
+    await apiPost({
+      action: 'upsertPost',
+      item: {
+        id: existing ? existing.id : String(Date.now()),
+        title: pinned && !title.startsWith('📌') ? `📌 ${title}` : title,
+        content,
+        author: existing ? existing.author : state.user,
+        createdAt: existing ? existing.createdAt : stamp,
+        updatedAt: existing ? stamp : ''
+      }
+    });
+    resetPostForm();
+    await syncAll();
   });
-  resetPostForm();
-  await syncAll();
 }
 function renderPosts() {
   const box = document.getElementById('postList');
@@ -636,8 +724,14 @@ function renderPosts() {
       <div class="card-head">
         <span class="pin-chip">${String(p.title || '').includes('📌') ? '📌 중요 공지' : '자유 글'}</span>
         <div class="top-actions">
-          <button class="ghost" onclick="editPost('${p.id}')">수정</button>
-          <button class="ghost danger" onclick="deletePost('${p.id}')">삭제</button>
+          <div class="action-wrap">
+            <button class="ghost" onclick="editPost('${p.id}', event.currentTarget)">수정</button>
+            <span class="action-feedback" aria-live="polite"></span>
+          </div>
+          <div class="action-wrap">
+            <button class="ghost danger" onclick="deletePost('${p.id}', event.currentTarget)">삭제</button>
+            <span class="action-feedback" aria-live="polite"></span>
+          </div>
         </div>
       </div>
       <h3 style="margin:0 0 8px;">${p.title || '-'}</h3>
@@ -649,15 +743,23 @@ function renderPosts() {
     </div>
   `).join('');
 }
-function editPost(id) {
+function editPost(id, btn) {
   const p = state.posts.find(x => String(x.id) === String(id));
   if (!p) return;
   document.getElementById('postId').value = p.id;
   document.getElementById('postTitle').value = p.title;
   document.getElementById('postContent').value = p.content;
   document.getElementById('postPinned').checked = String(p.title).includes('📌');
+  document.getElementById('postSaveBtn').textContent = '✓ 수정 저장';
+  setButtonFeedback(btn, '상단 입력창에 불러옴', 'done');
+  document.getElementById('postTitle').focus();
 }
-async function deletePost(id) { await apiPost({ action: 'deletePost', id }); await syncAll(); }
+async function deletePost(id, btn) {
+  await runButtonAction(btn, async () => {
+    await apiPost({ action: 'deletePost', id });
+    await syncAll();
+  });
+}
 
 function setLedgerMode(mode) {
   state.ledgerMode = mode;
@@ -675,30 +777,32 @@ function fileToBase64(file) {
     r.readAsDataURL(file);
   });
 }
-async function saveTransaction() {
+async function saveTransaction(btn) {
   const amount = Number(document.getElementById('txAmount').value.replace(/[^\d]/g, ''));
   if (!amount) return alert('금액을 입력하세요.');
-  const fileInput = document.getElementById('txReceipt');
-  let receiptBase64 = '', receiptName = '', receiptMime = '';
-  if (fileInput.files && fileInput.files[0]) {
-    const f = fileInput.files[0];
-    receiptBase64 = await fileToBase64(f);
-    receiptName = f.name;
-    receiptMime = f.type || 'image/jpeg';
-  }
-  await apiPost({
-    action: 'upsertTransaction',
-    item: {
-      id: String(Date.now()), type: document.getElementById('txType').value, amount,
-      member: state.user, date: document.getElementById('txDate').value || toYmd(new Date()),
-      memo: document.getElementById('txMemo').value.trim(), receiptUrl: '', receiptName: ''
-    },
-    receiptBase64, receiptName, receiptMime
+  await runButtonAction(btn, async () => {
+    const fileInput = document.getElementById('txReceipt');
+    let receiptBase64 = '', receiptName = '', receiptMime = '';
+    if (fileInput.files && fileInput.files[0]) {
+      const f = fileInput.files[0];
+      receiptBase64 = await fileToBase64(f);
+      receiptName = f.name;
+      receiptMime = f.type || 'image/jpeg';
+    }
+    await apiPost({
+      action: 'upsertTransaction',
+      item: {
+        id: String(Date.now()), type: document.getElementById('txType').value, amount,
+        member: state.user, date: document.getElementById('txDate').value || toYmd(new Date()),
+        memo: document.getElementById('txMemo').value.trim(), receiptUrl: '', receiptName: ''
+      },
+      receiptBase64, receiptName, receiptMime
+    });
+    document.getElementById('txAmount').value = '';
+    document.getElementById('txMemo').value = '';
+    fileInput.value = '';
+    await syncAll();
   });
-  document.getElementById('txAmount').value = '';
-  document.getElementById('txMemo').value = '';
-  fileInput.value = '';
-  await syncAll();
 }
 function openReceiptModal(url, name) {
   document.getElementById('receiptTitle').textContent = name || '영수증 미리보기';
@@ -752,12 +856,22 @@ function renderLedger() {
         </div>
         <div class="tx-right">
           <div class="tx-amt ${isIn ? 'in' : 'out'}">${isIn ? '+' : '-'}${Number(t.amount || 0).toLocaleString('ko-KR')}원</div>
-          <div style="margin-top:6px;"><button class="ghost danger" style="padding:5px 9px;font-size:12px;" onclick="deleteTx('${t.id}')">삭제</button></div>
+          <div style="margin-top:6px;">
+            <div class="action-wrap">
+              <button class="ghost danger" style="padding:5px 9px;font-size:12px;" onclick="deleteTx('${t.id}', event.currentTarget)">삭제</button>
+              <span class="action-feedback" aria-live="polite"></span>
+            </div>
+          </div>
         </div>
       </div>`;
   }).join('') || '<div class="card muted" style="text-align:center;">표시할 내역이 없습니다.</div>';
 }
-async function deleteTx(id) { await apiPost({ action: 'deleteTransaction', id }); await syncAll(); }
+async function deleteTx(id, btn) {
+  await runButtonAction(btn, async () => {
+    await apiPost({ action: 'deleteTransaction', id });
+    await syncAll();
+  });
+}
 
 function renderAll() {
   document.getElementById('currentUserBadge').textContent = state.user || '미확인';
