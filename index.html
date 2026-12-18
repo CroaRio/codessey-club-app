@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>동아리 앱</title>
+  <style>
+    :root { --bg:#f5f7fb; --card:#fff; --text:#18202c; --muted:#667085; --line:#e4e7ec; --accent:#2563eb; --ok:#0f766e; --warn:#b45309; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
+    header { position:sticky; top:0; z-index:10; background:var(--card); border-bottom:1px solid var(--line); padding:12px 16px; display:flex; gap:8px; align-items:center; justify-content:space-between; }
+    .wrap { max-width:920px; margin:0 auto; padding:16px; }
+    .tabs { display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap; }
+    button { border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:10px; padding:8px 12px; cursor:pointer; font-size:14px; }
+    button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+    button.active { background:#111827; color:#fff; border-color:#111827; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px; }
+    input, textarea, select { border:1px solid var(--line); border-radius:10px; padding:9px 11px; font-size:14px; background:#fff; color:var(--text); }
+    textarea { width:100%; min-height:84px; }
+    .gate { position:fixed; inset:0; background:rgba(15,23,42,.65); display:flex; align-items:center; justify-content:center; padding:16px; z-index:50; }
+    .gate.hidden { display:none; }
+    .gantt-row { display:grid; grid-template-columns:92px 1fr; gap:10px; align-items:center; margin-bottom:8px; }
+    .gantt-track { position:relative; height:32px; background:#eef2f6; border-radius:8px; overflow:hidden; }
+    .gantt-bar { position:absolute; top:4px; height:24px; border-radius:6px; background:var(--accent); color:#fff; font-size:11px; display:flex; align-items:center; padding:0 6px; white-space:nowrap; }
+    .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+    .day-btn { padding:8px 4px; text-align:center; border-radius:10px; }
+    .day-btn.selected { outline:2px solid var(--accent); background:#eff6ff; }
+    .muted { color:var(--muted); font-size:12px; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; background:#ecfdf5; color:var(--ok); }
+    .err { color:#b91c1c; font-size:13px; }
+    table { width:100%; border-collapse:collapse; font-size:14px; }
+    th, td { border-bottom:1px solid var(--line); padding:8px; text-align:left; vertical-align:top; }
+  </style>
+</head>
+<body>
+  <div id="gate" class="gate">
+    <div class="card" style="width:100%;max-width:380px;">
+      <h2 style="margin:0 0 8px;">동아리 회원 확인</h2>
+      <p class="muted" style="margin:0 0 12px;">사전 등록된 회원 이름을 입력해야 입장할 수 있습니다.</p>
+      <div class="row">
+        <input id="gateName" placeholder="예: 홍길동" style="flex:1;" />
+        <button class="primary" onclick="enterApp()">입장</button>
+      </div>
+      <div id="gateErr" class="err"></div>
+    </div>
+  </div>
+
+  <header>
+    <div><strong id="appTitle">동아리 앱</strong> <span id="currentUserBadge" class="badge"></span></div>
+    <div class="row" style="margin:0;">
+      <button onclick="openGate()">이름 변경</button>
+      <button onclick="manageMembers()">회원관리</button>
+      <button onclick="syncAll()">새로고침</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div id="statusBar" class="muted" style="margin-bottom:10px;">불러오는 중...</div>
+
+    <div class="tabs">
+      <button id="tab-schedule" class="active" onclick="switchTab('schedule')">스케줄러</button>
+      <button id="tab-board" onclick="switchTab('board')">게시판</button>
+      <button id="tab-ledger" onclick="switchTab('ledger')">회비내역</button>
+    </div>
+
+    <section id="view-schedule">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <button onclick="shiftMonth(-1)">◀ 이전달</button>
+          <strong id="calLabel"></strong>
+          <button onclick="shiftMonth(1)">다음달 ▶</button>
+        </div>
+        <div id="calGrid" class="cal-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <strong id="selectedDateLabel">날짜 선택</strong>
+          <span id="overlapBadge" class="badge"></span>
+        </div>
+        <div class="row">
+          <label class="muted">시작 <input id="slotStart" type="time" value="10:00" /></label>
+          <label class="muted">종료 <input id="slotEnd" type="time" value="13:00" /></label>
+          <button class="primary" onclick="addScheduleSlot()">+ 내 시간 추가</button>
+        </div>
+        <div id="ganttArea"></div>
+      </div>
+    </section>
+
+    <section id="view-board" style="display:none;">
+      <div class="card">
+        <input id="postId" type="hidden" />
+        <div class="row"><input id="postTitle" placeholder="제목" style="flex:1;" /></div>
+        <textarea id="postContent" placeholder="게시판 내용을 입력하세요."></textarea>
+        <div class="row" style="margin-top:8px;">
+          <button class="primary" onclick="savePost()">저장</button>
+          <button onclick="resetPostForm()">초기화</button>
+        </div>
+      </div>
+      <div id="postList"></div>
+    </section>
+
+    <section id="view-ledger" style="display:none;">
+      <div class="card">
+        <div class="row">
+          <button id="ledgerModeAll" class="active" onclick="setLedgerMode('all')">전체 내역</button>
+          <button id="ledgerModeMonthly" onclick="setLedgerMode('monthly')">월별·사용자별 지출</button>
+        </div>
+        <div class="row">
+          <select id="txType"><option value="지출">지출</option><option value="수입">수입</option></select>
+          <input id="txDate" type="date" />
+          <input id="txAmount" placeholder="금액 (예: 100,000)" oninput="formatCommaInput(this)" />
+          <input id="txMemo" placeholder="내역 메모" style="flex:1;" />
+          <input id="txReceipt" type="file" accept="image/*" />
+          <button class="primary" onclick="saveTransaction()">등록</button>
+        </div>
+      </div>
+
+      <div id="monthlySummaryCard" class="card" style="display:none;">
+        <div class="row" style="justify-content:space-between;">
+          <button onclick="shiftLedgerMonth(-1)">◀ 이전달</button>
+          <strong id="ledgerMonthLabel"></strong>
+          <button onclick="shiftLedgerMonth(1)">다음달 ▶</button>
+        </div>
+        <div id="ledgerMonthStats"></div>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead><tr><th>날짜</th><th>구분</th><th>작성자</th><th>금액</th><th>내역</th><th>영수증</th><th>삭제</th></tr></thead>
+          <tbody id="txBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbwGLdwxeQJN_28u1J3NOnZOD-DIVINt_SsdzdhU5_rK8mW-N6SWpxaZlZ33V3ipsAc2/exec';
+
+const state = {
+  user: localStorage.getItem('club_user') || '',
+  members: [],
+  schedules: [],
+  posts: [],
+  transactions: [],
+  calDate: new Date(),
+  selectedDate: toYmd(new Date()),
+  ledgerMode: 'all',
+  ledgerMonth: new Date()
+};
+
+function toYmd(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+function nowStamp() {
+  const d = new Date();
+  return `${toYmd(d)} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+function formatCommaInput(el) {
+  const digits = el.value.replace(/[^\d]/g, '');
+  el.value = digits ? Number(digits).toLocaleString('ko-KR') : '';
+}
+function setStatus(msg) { document.getElementById('statusBar').textContent = msg; }
+
+async function apiGetAll() {
+  const res = await fetch(`${API_URL}?action=all`);
+  return res.json();
+}
+async function apiPost(payload) {
+  // Apps Script 웹 앱은 단순 POST(text/plain)로 보내면 CORS preflight를 피하기 쉽습니다.
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+  return res.json();
+}
+
+async function syncAll() {
+  setStatus('스프레드시트 동기화 중...');
+  try {
+    const data = await apiGetAll();
+    if (!data.ok) throw new Error('응답 오류');
+    state.members = data.members || [];
+    state.schedules = data.schedules || [];
+    state.posts = data.posts || [];
+    state.transactions = data.transactions || [];
+    renderAll();
+    setStatus(`동기화 완료 (${nowStamp()})`);
+  } catch (e) {
+    setStatus('동기화 실패: Apps Script 배포 권한(모든 사용자)과 URL을 확인하세요.');
+  }
+}
+
+function openGate() {
+  document.getElementById('gateErr').textContent = '';
+  document.getElementById('gateName').value = state.user;
+  document.getElementById('gate').classList.remove('hidden');
+}
+
+function enterApp() {
+  const name = document.getElementById('gateName').value.trim();
+  if (!state.members.includes(name)) {
+    document.getElementById('gateErr').textContent = '등록된 회원 이름이 아닙니다.';
+    return;
+  }
+  state.user = name;
+  localStorage.setItem('club_user', name);
+  document.getElementById('gate').classList.add('hidden');
+  document.getElementById('currentUserBadge').textContent = name;
+}
+
+async function manageMembers() {
+  const input = prompt('등록 회원 이름을 쉼표로 입력하세요.', state.members.join(', '));
+  if (input === null) return;
+  const list = input.split(',').map(s => s.trim()).filter(Boolean);
+  await apiPost({ action: 'saveMembers', members: list });
+  await syncAll();
+}
+
+function switchTab(tab) {
+  ['schedule', 'board', 'ledger'].forEach(t => {
+    document.getElementById(`view-${t}`).style.display = t === tab ? 'block' : 'none';
+    document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
+  });
+}
+
+function shiftMonth(delta) {
+  state.calDate = new Date(state.calDate.getFullYear(), state.calDate.getMonth() + delta, 1);
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const y = state.calDate.getFullYear();
+  const m = state.calDate.getMonth();
+  document.getElementById('calLabel').textContent = `${y}년 ${m + 1}월`;
+  const firstDay = new Date(y, m, 1).getDay();
+  const lastDate = new Date(y, m + 1, 0).getDate();
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+
+  for (let i = 0; i < firstDay; i++) grid.appendChild(document.createElement('div'));
+  for (let d = 1; d <= lastDate; d++) {
+    const ymd = `${y}-${String(m + 1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const count = new Set(state.schedules.filter(s => String(s.date) === ymd).map(s => s.member)).size;
+    const btn = document.createElement('button');
+    btn.className = `day-btn ${ymd === state.selectedDate ? 'selected' : ''}`;
+    btn.innerHTML = `<div>${d}</div><div class="muted">${count ? count + '명' : '-'}</div>`;
+    btn.onclick = () => { state.selectedDate = ymd; renderCalendar(); renderGantt(); };
+    grid.appendChild(btn);
+  }
+}
+
+function toMin(t) {
+  const [h, m] = String(t).split(':').map(Number);
+  return (h || 0) * 60 + (m || 0);
+}
+
+function renderGantt() {
+  document.getElementById('selectedDateLabel').textContent = `${state.selectedDate} 가능 시간`;
+  const items = state.schedules.filter(s => String(s.date) === state.selectedDate);
+  const minStart = 9 * 60;
+  const maxEnd = 23 * 60;
+  const span = maxEnd - minStart;
+
+  const byMember = {};
+  items.forEach(it => {
+    if (!byMember[it.member]) byMember[it.member] = [];
+    byMember[it.member].push(it);
+  });
+
+  const area = document.getElementById('ganttArea');
+  area.innerHTML = '';
+  Object.entries(byMember).forEach(([member, slots]) => {
+    const row = document.createElement('div');
+    row.className = 'gantt-row';
+    const track = document.createElement('div');
+    track.className = 'gantt-track';
+    slots.forEach(slot => {
+      const left = Math.max(0, ((toMin(slot.start) - minStart) / span) * 100);
+      const width = Math.max(4, ((toMin(slot.end) - toMin(slot.start)) / span) * 100);
+      const bar = document.createElement('div');
+      bar.className = 'gantt-bar';
+      bar.style.left = `${left}%`;
+      bar.style.width = `${width}%`;
+      bar.textContent = `${slot.start}~${slot.end}`;
+      bar.title = '클릭하면 삭제';
+      bar.onclick = async () => {
+        if (!confirm('이 시간대를 삭제할까요?')) return;
+        await apiPost({ action: 'deleteSchedule', id: slot.id });
+        await syncAll();
+      };
+      track.appendChild(bar);
+    });
+    row.innerHTML = `<strong>${member}</strong>`;
+    row.appendChild(track);
+    area.appendChild(row);
+  });
+
+  const bestCount = Math.max(0, ...Array.from({ length: span / 30 }, (_, i) => {
+    const t = minStart + i * 30;
+    return new Set(items.filter(s => toMin(s.start) <= t && t < toMin(s.end)).map(s => s.member)).size;
+  }));
+  document.getElementById('overlapBadge').textContent = bestCount ? `최대 동시 ${bestCount}명` : '등록 없음';
+}
+
+async function addScheduleSlot() {
+  const start = document.getElementById('slotStart').value;
+  const end = document.getElementById('slotEnd').value;
+  if (!start || !end || toMin(end) <= toMin(start)) return alert('종료 시간은 시작 시간보다 늦어야 합니다.');
+  const item = { id: String(Date.now()), date: state.selectedDate, member: state.user, start, end, updatedAt: nowStamp() };
+  await apiPost({ action: 'upsertSchedule', item });
+  await syncAll();
+}
+
+function resetPostForm() {
+  document.getElementById('postId').value = '';
+  document.getElementById('postTitle').value = '';
+  document.getElementById('postContent').value = '';
+}
+
+async function savePost() {
+  const idInput = document.getElementById('postId').value;
+  const title = document.getElementById('postTitle').value.trim();
+  const content = document.getElementById('postContent').value.trim();
+  if (!title || !content) return alert('제목과 내용을 입력하세요.');
+  const existing = state.posts.find(p => String(p.id) === String(idInput));
+  const stamp = nowStamp();
+  const item = {
+    id: existing ? existing.id : String(Date.now()),
+    title,
+    content,
+    author: existing ? existing.author : state.user,
+    createdAt: existing ? existing.createdAt : stamp,
+    updatedAt: existing ? stamp : ''
+  };
+  await apiPost({ action: 'upsertPost', item });
+  resetPostForm();
+  await syncAll();
+}
+
+function renderPosts() {
+  const box = document.getElementById('postList');
+  box.innerHTML = '';
+  state.posts.slice().reverse().forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="row" style="justify-content:space-between;">
+        <strong>${p.title}</strong>
+        <span class="muted">${p.author}</span>
+      </div>
+      <p style="white-space:pre-wrap;margin:6px 0 10px;">${p.content}</p>
+      <div class="row" style="justify-content:space-between;">
+        <span class="muted">작성: ${p.createdAt}${p.updatedAt ? ' · 수정: ' + p.updatedAt : ''}</span>
+        <div>
+          <button onclick="editPost('${p.id}')">수정</button>
+          <button onclick="deletePost('${p.id}')">삭제</button>
+        </div>
+      </div>`;
+    box.appendChild(card);
+  });
+}
+
+function editPost(id) {
+  const p = state.posts.find(x => String(x.id) === String(id));
+  if (!p) return;
+  document.getElementById('postId').value = p.id;
+  document.getElementById('postTitle').value = p.title;
+  document.getElementById('postContent').value = p.content;
+}
+
+async function deletePost(id) {
+  await apiPost({ action: 'deletePost', id });
+  await syncAll();
+}
+
+function setLedgerMode(mode) {
+  state.ledgerMode = mode;
+  document.getElementById('ledgerModeAll').classList.toggle('active', mode === 'all');
+  document.getElementById('ledgerModeMonthly').classList.toggle('active', mode === 'monthly');
+  document.getElementById('monthlySummaryCard').style.display = mode === 'monthly' ? 'block' : 'none';
+  renderLedger();
+}
+
+function shiftLedgerMonth(delta) {
+  state.ledgerMonth = new Date(state.ledgerMonth.getFullYear(), state.ledgerMonth.getMonth() + delta, 1);
+  renderLedger();
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(',')[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function saveTransaction() {
+  const amount = Number(document.getElementById('txAmount').value.replace(/[^\d]/g, ''));
+  if (!amount) return alert('금액을 입력하세요.');
+  const fileInput = document.getElementById('txReceipt');
+  let receiptBase64 = '';
+  let receiptName = '';
+  let receiptMime = '';
+  if (fileInput.files && fileInput.files[0]) {
+    const f = fileInput.files[0];
+    receiptBase64 = await fileToBase64(f);
+    receiptName = f.name;
+    receiptMime = f.type || 'image/jpeg';
+  }
+  const item = {
+    id: String(Date.now()),
+    type: document.getElementById('txType').value,
+    amount,
+    member: state.user,
+    date: document.getElementById('txDate').value || toYmd(new Date()),
+    memo: document.getElementById('txMemo').value.trim(),
+    receiptUrl: '',
+    receiptName: ''
+  };
+  await apiPost({ action: 'upsertTransaction', item, receiptBase64, receiptName, receiptMime });
+  document.getElementById('txAmount').value = '';
+  document.getElementById('txMemo').value = '';
+  fileInput.value = '';
+  await syncAll();
+}
+
+function renderLedger() {
+  const y = state.ledgerMonth.getFullYear();
+  const m = String(state.ledgerMonth.getMonth() + 1).padStart(2, '0');
+  const ym = `${y}-${m}`;
+  document.getElementById('ledgerMonthLabel').textContent = `${y}년 ${Number(m)}월`;
+
+  const monthExpenses = state.transactions.filter(t => t.type === '지출' && String(t.date).startsWith(ym));
+  const totalExp = monthExpenses.reduce((acc, t) => acc + Number(t.amount || 0), 0);
+  const byUser = {};
+  monthExpenses.forEach(t => { byUser[t.member] = (byUser[t.member] || 0) + Number(t.amount || 0); });
+  document.getElementById('ledgerMonthStats').innerHTML = `
+    <p><strong>이번달 총 지출:</strong> ${totalExp.toLocaleString('ko-KR')}원</p>
+    <div>${Object.entries(byUser).map(([u, v]) => `<div>${u}: ${v.toLocaleString('ko-KR')}원</div>`).join('') || '<span class="muted">지출 내역 없음</span>'}</div>
+  `;
+
+  const rows = state.ledgerMode === 'monthly'
+    ? state.transactions.filter(t => String(t.date).startsWith(ym))
+    : state.transactions;
+
+  const tbody = document.getElementById('txBody');
+  tbody.innerHTML = rows.slice().reverse().map(t => `
+    <tr>
+      <td>${t.date}</td>
+      <td>${t.type}</td>
+      <td>${t.member}</td>
+      <td>${Number(t.amount || 0).toLocaleString('ko-KR')}원</td>
+      <td>${t.memo || ''}</td>
+      <td>${t.receiptUrl ? `<a href="${t.receiptUrl}" download="${t.receiptName || 'receipt'}" target="_blank" rel="noopener">다운로드</a>` : '-'}</td>
+      <td><button onclick="deleteTx('${t.id}')">삭제</button></td>
+    </tr>
+  `).join('');
+}
+
+async function deleteTx(id) {
+  await apiPost({ action: 'deleteTransaction', id });
+  await syncAll();
+}
+
+function renderAll() {
+  document.getElementById('currentUserBadge').textContent = state.user || '미확인';
+  if (!state.user || (state.members.length && !state.members.includes(state.user))) {
+    openGate();
+  }
+  renderCalendar();
+  renderGantt();
+  renderPosts();
+  renderLedger();
+}
+
+document.getElementById('txDate').value = toYmd(new Date());
+syncAll();
+</script>
+</body>
+</html>
