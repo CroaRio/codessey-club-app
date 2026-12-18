@@ -417,7 +417,7 @@
             <h3 style="margin:0;">입출금 상세 내역</h3>
             <div class="muted">영수증 첨부 및 월별·회원별 지출을 확인하세요</div>
           </div>
-          <div class="seg-tabs" style="margin:0;padding:4px;">
+          <div class="seg-tabs" style="margin:0;padding:3px;">
             <button id="ledgerModeAll" class="active" style="padding:8px 12px;font-size:12px;" onclick="setLedgerMode('all')">전체 내역</button>
             <button id="ledgerModeMonthly" style="padding:8px 12px;font-size:12px;" onclick="setLedgerMode('monthly')">월별·사용자별 지출</button>
           </div>
@@ -461,21 +461,47 @@ const state = {
 };
 
 const feedbackTimers = new WeakMap();
+let toastTimer = null;
+
+function ensureToast() {
+  let el = document.getElementById('actionToast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'actionToast';
+    el.setAttribute('aria-live', 'polite');
+    el.style.cssText =
+      'position:fixed;right:18px;bottom:18px;z-index:90;padding:10px 14px;border-radius:12px;' +
+      'font-size:13px;font-weight:700;background:#0d9488;color:#fff;opacity:0;pointer-events:none;' +
+      'box-shadow:0 10px 24px rgba(15,23,42,0.18);transition:opacity .2s ease;';
+    document.body.appendChild(el);
+  }
+  return el;
+}
+
+function showToast(text, isErr = false) {
+  const el = ensureToast();
+  clearTimeout(toastTimer);
+  el.textContent = text;
+  el.style.background = isErr ? '#dc2626' : '#0d9488';
+  el.style.opacity = '1';
+  toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2000);
+}
 
 function setButtonFeedback(btn, text, status = '') {
-  if (!btn) return;
-  const label = btn.parentElement?.querySelector('.action-feedback');
-  if (!label) return;
-  clearTimeout(feedbackTimers.get(label));
-  label.textContent = text;
-  label.className = `action-feedback ${text ? 'show ' + status : ''}`;
-  if (status === 'done' || status === 'err') {
-    const timer = setTimeout(() => {
-      label.textContent = '';
-      label.className = 'action-feedback';
-    }, 2200);
-    feedbackTimers.set(label, timer);
+  const label = btn?.parentElement?.querySelector('.action-feedback');
+  if (label) {
+    clearTimeout(feedbackTimers.get(label));
+    label.textContent = text;
+    label.className = `action-feedback ${text ? 'show ' + status : ''}`;
+    if (status === 'done' || status === 'err') {
+      const timer = setTimeout(() => {
+        label.textContent = '';
+        label.className = 'action-feedback';
+      }, 2000);
+      feedbackTimers.set(label, timer);
+    }
   }
+  if (text) showToast(text, status === 'err');
 }
 
 async function runButtonAction(btn, task) {
@@ -649,9 +675,16 @@ function renderGantt() {
         bar.textContent = '삭제 중...';
         bar.style.background = '#94a3b8';
         bar.style.pointerEvents = 'none';
-        const params = new URLSearchParams({ action: 'deleteSchedule', id: slot.id });
-        await fetch(`${API_URL}?${params.toString()}`);
-        await syncAll();
+        showToast('적용 중...', false);
+        try {
+          const params = new URLSearchParams({ action: 'deleteSchedule', id: slot.id });
+          const data = await (await fetch(`${API_URL}?${params.toString()}`)).json();
+          if (!data.ok) throw new Error('삭제 실패');
+          await syncAll();
+          showToast('적용 완료!', false);
+        } catch {
+          showToast('오류 발생', true);
+        }
       };
       track.appendChild(bar);
     });
