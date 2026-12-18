@@ -428,6 +428,13 @@ const state = {
 function toYmd(d) {
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
+function normalizeDate(val) {
+  if (!val) return '';
+  const s = String(val);
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const d = new Date(s);
+  return Number.isNaN(d.getTime()) ? s : toYmd(d);
+}
 function nowStamp() {
   const d = new Date();
   return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
@@ -503,7 +510,7 @@ function renderCalendar() {
   const counts = {};
   for (let d = 1; d <= lastDate; d++) {
     const ymd = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    counts[ymd] = new Set(state.schedules.filter(s => String(s.date) === ymd).map(s => s.member)).size;
+    counts[ymd] = new Set(state.schedules.filter(s => normalizeDate(s.date) === ymd).map(s => s.member)).size;
   }
   const maxCnt = Math.max(0, ...Object.values(counts));
   const grid = document.getElementById('calGrid');
@@ -524,7 +531,7 @@ function renderGantt() {
   const dObj = new Date(state.selectedDate + 'T00:00:00');
   const dow = ['일','월','화','수','목','금','토'][dObj.getDay()] || '';
   document.getElementById('selectedDateLabel').textContent = `${state.selectedDate.replace(/-/g,'년 ').replace(/(\d+)$/,'$1일')} (${dow})`;
-  const items = state.schedules.filter(s => String(s.date) === state.selectedDate);
+  const items = state.schedules.filter(s => normalizeDate(s.date) === state.selectedDate);
   const memberSet = new Set(items.map(s => s.member));
   document.getElementById('overlapBadge').textContent = `${memberSet.size}명 가능`;
 
@@ -559,7 +566,8 @@ function renderGantt() {
       bar.textContent = `${slot.start}~${slot.end}`;
       bar.onclick = async () => {
         if (!confirm(`${member}님의 ${slot.start}~${slot.end} 시간대를 삭제할까요?`)) return;
-        await apiPost({ action: 'deleteSchedule', id: slot.id });
+        const params = new URLSearchParams({ action: 'deleteSchedule', id: slot.id });
+        await fetch(`${API_URL}?${params.toString()}`);
         await syncAll();
       };
       track.appendChild(bar);
@@ -571,9 +579,25 @@ function renderGantt() {
 }
 
 async function addScheduleSlot() {
-  const start = document.getElementById('slotStart').value, end = document.getElementById('slotEnd').value;
-  if (!start || !end || toMin(end) <= toMin(start)) return alert('종료 시간은 시작 시간보다 늦어야 합니다.');
-  await apiPost({ action: 'upsertSchedule', item: { id: String(Date.now()), date: state.selectedDate, member: state.user, start, end, updatedAt: nowStamp() } });
+  if (!state.user) return alert('먼저 회원 인증을 완료해 주세요.');
+  const start = document.getElementById('slotStart').value;
+  const end = document.getElementById('slotEnd').value;
+  if (!start || !end || toMin(end) <= toMin(start)) {
+    return alert('종료 시간은 시작 시간보다 늦어야 합니다.');
+  }
+  const params = new URLSearchParams({
+    action: 'upsertSchedule',
+    id: String(Date.now()),
+    date: state.selectedDate,
+    member: state.user,
+    start,
+    end,
+    updatedAt: nowStamp()
+  });
+  setStatus('가능 시간 저장 중...');
+  const res = await fetch(`${API_URL}?${params.toString()}`);
+  const data = await res.json();
+  if (!data.ok) return alert('스케줄 저장 실패');
   await syncAll();
 }
 
