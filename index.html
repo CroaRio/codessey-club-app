@@ -3,239 +3,217 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>동아리 앱</title>
+  <title>동아리 아지트</title>
   <style>
     :root {
-      --bg: #f3f5fa;
+      --bg: #eef2fb;
       --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --text: #0f172a;
-      --muted: #64748b;
-      --line: #e2e8f0;
-      --primary: #3b5bdb;
-      --primary-soft: #eef2ff;
-      --ok: #0f766e;
-      --ok-soft: #ecfdf5;
-      --danger: #b91c1c;
-      --radius: 18px;
-      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      --surface-soft: #f3f6fc;
+      --text: #141928;
+      --muted: #6b7280;
+      --line: #e2e8f6;
+      --indigo: #4b47e6;
+      --indigo-dark: #3733cf;
+      --indigo-soft: #ecebff;
+      --mint: #0d9488;
+      --mint-bg: #e8fbf4;
+      --mint-line: #b7ebd6;
+      --rose: #dc2626;
+      --rose-soft: #fef2f2;
+      --shadow: 0 12px 32px rgba(55, 65, 130, 0.08);
+      --radius: 22px;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: "Pretendard", system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top, #eef2ff 0%, var(--bg) 48%);
+      background: linear-gradient(180deg, #f5f7fd 0%, var(--bg) 100%);
       color: var(--text);
+      min-height: 100vh;
     }
-    .app-shell {
-      max-width: 940px;
-      margin: 0 auto;
-      padding: 16px 16px 48px;
-    }
+    .shell { max-width: 780px; margin: 0 auto; padding: 16px 16px 56px; }
+
+    /* Topbar */
     .topbar {
-      position: sticky;
-      top: 12px;
-      z-index: 20;
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 12px 16px;
-      box-shadow: var(--shadow);
+      position: sticky; top: 12px; z-index: 25;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px);
+      border: 1px solid var(--line); border-radius: 24px; padding: 12px 16px; box-shadow: var(--shadow);
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-title { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      background: var(--primary-soft);
-      color: var(--primary);
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 42px; height: 42px; border-radius: 14px;
+      background: var(--indigo); color: #fff; font-weight: 800; font-size: 17px;
+      display: grid; place-items: center;
     }
-    .pill.ok { background: var(--ok-soft); color: var(--ok); }
-    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .brand-title-row { display: flex; align-items: center; gap: 8px; }
+    .brand-title { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .chip-ok {
+      background: var(--mint-bg); color: var(--mint); border: 1px solid var(--mint-line);
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .user-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--indigo-soft); color: var(--indigo); font-weight: 700; font-size: 13px;
+      padding: 8px 12px; border-radius: 999px;
+    }
+
+    /* Buttons & Inputs */
     button {
-      border: 1px solid var(--line);
-      background: var(--surface);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 9px 13px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+      border: 1px solid var(--line); background: var(--surface); color: var(--text);
+      border-radius: 14px; padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
     }
-    button:hover { background: var(--surface-2); border-color: #cbd5e1; }
+    button:hover { background: var(--surface-soft); }
     button:active { transform: scale(0.98); }
-    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    button.primary:hover { background: #314bc4; }
-    button.danger { color: var(--danger); }
-    .status-strip {
-      margin: 14px 4px 12px;
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
+    button.primary { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+    button.primary:hover { background: var(--indigo-dark); }
+    button.ghost { background: var(--surface-soft); border-color: transparent; color: #374151; }
+    button.danger { color: var(--rose); }
+    input, textarea, select {
+      border: 1px solid var(--line); background: var(--surface-soft); color: var(--text);
+      border-radius: 16px; padding: 11px 14px; font-size: 14px;
     }
+    textarea { width: 100%; min-height: 96px; resize: vertical; }
+
+    /* Segmented Tabs */
     .seg-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: #e9eef8;
-      padding: 5px;
-      border-radius: 16px;
-      margin-bottom: 16px;
+      margin: 14px 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: #e5ebf7; padding: 6px; border-radius: 20px;
     }
     .seg-tabs button {
-      border: none;
-      background: transparent;
-      border-radius: 12px;
-      padding: 11px 10px;
-      font-size: 14px;
-      color: var(--muted);
+      border: none; background: transparent; color: #4b5563; border-radius: 15px;
+      padding: 12px 10px; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 6px;
     }
     .seg-tabs button.active {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+      background: var(--surface); color: var(--indigo); box-shadow: 0 4px 12px rgba(55, 65, 130, 0.08);
     }
+
+    /* Cards */
     .card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 20px; margin-bottom: 14px; box-shadow: var(--shadow);
     }
-    .card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
-    input, textarea, select {
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 14px;
-      background: var(--surface-2);
-      color: var(--text);
+    .muted { color: var(--muted); font-size: 12px; }
+    .status-line { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin: 0 4px 10px; }
+
+    /* Calendar */
+    .legend-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      background: var(--surface-soft); border-radius: 14px; padding: 10px 14px; font-size: 12px; color: var(--muted); margin-bottom: 14px;
     }
-    textarea { width: 100%; min-height: 92px; resize: vertical; }
-    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .dot-mint { width: 8px; height: 8px; border-radius: 50%; background: #10b981; display: inline-block; }
+    .dot-indigo { width: 8px; height: 8px; border-radius: 50%; background: var(--indigo); display: inline-block; }
+    .dow-grid, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+    .dow-grid { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    .dow-grid .sun { color: #ef4444; }
+    .dow-grid .sat { color: var(--indigo); }
     .day-btn {
-      min-height: 62px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      border-radius: 14px;
+      min-height: 66px; border-radius: 16px; border: 1px solid transparent; background: transparent;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 2px;
     }
-    .day-btn.selected {
-      background: var(--primary-soft);
-      border-color: var(--primary);
-      color: var(--primary);
+    .day-btn.has-people { border-color: #d6dcf8; background: #f8f9ff; }
+    .day-btn.top-day { background: var(--indigo); color: #fff; box-shadow: 0 8px 18px rgba(75, 71, 230, 0.25); }
+    .day-btn.selected:not(.top-day) { border-color: var(--indigo); background: var(--indigo-soft); color: var(--indigo); }
+    .day-cnt { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: rgba(75, 71, 230, 0.12); color: var(--indigo); }
+    .day-btn.top-day .day-cnt { background: rgba(255, 255, 255, 0.22); color: #fff; }
+
+    /* Golden Banner & Gantt */
+    .golden-banner {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--mint-bg); border: 1px solid var(--mint-line); border-radius: 18px;
+      padding: 14px 16px; margin-bottom: 16px; color: #065f46;
     }
-    .gantt-axis {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--muted);
-      padding-left: 102px;
-      margin-bottom: 6px;
+    .gantt-box { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: #fff; margin-top: 10px; }
+    .gantt-head {
+      display: grid; grid-template-columns: 118px repeat(5, 1fr) 44px;
+      background: var(--surface-soft); border-bottom: 1px solid var(--line); padding: 10px 8px;
+      font-size: 11px; font-weight: 700; color: var(--muted); text-align: center;
     }
     .gantt-row {
-      display: grid;
-      grid-template-columns: 92px 1fr;
-      gap: 10px;
-      align-items: center;
-      margin-bottom: 8px;
+      display: grid; grid-template-columns: 118px 1fr; align-items: center;
+      border-bottom: 1px solid #f1f5f9; padding: 10px 8px; gap: 8px;
     }
-    .gantt-track {
-      position: relative;
-      height: 36px;
-      background: #eef2f7;
-      border-radius: 11px;
-      overflow: hidden;
-    }
+    .gantt-row:last-child { border-bottom: none; }
+    .gantt-member { font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: space-between; padding-right: 4px; }
+    .gantt-track { position: relative; height: 34px; background: #f8fafc; border-radius: 10px; overflow: hidden; }
     .gantt-bar {
-      position: absolute;
-      top: 5px;
-      height: 26px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #4c6ef5, #2563eb);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      padding: 0 7px;
-      white-space: nowrap;
-      cursor: pointer;
+      position: absolute; top: 4px; height: 26px; border-radius: 9px;
+      color: #fff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+      padding: 0 6px; white-space: nowrap; cursor: pointer;
     }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
-      margin-top: 8px;
+    .preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .preset-btn { border-radius: 999px; background: var(--surface-soft); border-color: transparent; font-size: 12px; padding: 7px 12px; }
+
+    /* Ledger Balance Banner */
+    .balance-banner {
+      background: linear-gradient(135deg, #4b47e6 0%, #2563eb 100%);
+      color: #fff; border-radius: 24px; padding: 22px; margin-bottom: 16px; box-shadow: 0 16px 34px rgba(59, 91, 219, 0.25);
     }
-    .stat-box {
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 12px 14px;
+    .balance-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .balance-amount { font-size: 32px; font-weight: 900; margin: 6px 0 16px; letter-spacing: -0.03em; }
+    .balance-subgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .balance-box { background: rgba(255, 255, 255, 0.16); border-radius: 16px; padding: 12px 14px; }
+    .tx-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 16px; margin-bottom: 10px;
     }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { border-bottom: 1px solid var(--line); padding: 10px 8px; text-align: left; }
-    th { color: var(--muted); font-weight: 700; }
-    .muted { color: var(--muted); font-size: 12px; }
-    .err { color: var(--danger); font-size: 13px; margin-top: 6px; }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.58);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 60;
+    .tx-icon {
+      width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; flex-shrink: 0;
     }
-    .modal-backdrop.hidden { display: none; }
-    .modal-card { width: 100%; max-width: 460px; margin: 0; }
-    .modal-card img { width: 100%; border-radius: 12px; border: 1px solid var(--line); margin-bottom: 10px; }
+    .tx-icon.out { background: var(--rose-soft); color: var(--rose); }
+    .tx-icon.in { background: var(--mint-bg); color: var(--mint); }
+    .tx-right { text-align: right; }
+    .tx-amt.out { color: var(--rose); font-weight: 800; font-size: 16px; }
+    .tx-amt.in { color: var(--mint); font-weight: 800; font-size: 16px; }
+
+    /* Gate & Modals */
+    .backdrop {
+      position: fixed; inset: 0; background: rgba(30, 38, 72, 0.52); backdrop-filter: blur(5px);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60;
+    }
+    .backdrop.hidden { display: none; }
+    .gate-card {
+      width: 100%; max-width: 410px; background: #fff; border-radius: 28px; padding: 28px 24px;
+      text-align: center; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+    }
+    .lock-badge {
+      width: 56px; height: 56px; border-radius: 18px; background: var(--indigo-soft);
+      display: grid; place-items: center; margin: 0 auto 14px; font-size: 24px;
+    }
+    .gate-input { width: 100%; border-radius: 16px; padding: 14px 16px; font-size: 15px; margin: 8px 0 14px; }
+    .gate-btn { width: 100%; padding: 14px; border-radius: 16px; font-size: 15px; }
+    .modal-card { width: 100%; max-width: 480px; margin: 0; border-radius: 24px; }
+    .modal-card img { width: 100%; border-radius: 14px; border: 1px solid var(--line); margin-bottom: 12px; }
+    .err { color: var(--rose); font-size: 13px; margin-top: 8px; }
+    .pin-chip { background: var(--indigo-soft); color: var(--indigo); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
   </style>
 </head>
 <body>
-  <div id="gate" class="modal-backdrop">
-    <div class="card modal-card">
-      <div class="pill" style="margin-bottom:8px;">회원 전용 입장</div>
-      <h2 style="margin:0 0 6px;">동아리 앱</h2>
-      <p class="muted" style="margin:0 0 14px;">사전 등록된 회원 이름을 입력해야 입장할 수 있습니다.</p>
-      <div class="row" style="margin-bottom:0;">
-        <input id="gateName" placeholder="예: 홍길동" style="flex:1;" />
-        <button class="primary" onclick="enterApp()">입장</button>
-      </div>
+  <!-- 인증 Gate -->
+  <div id="gate" class="backdrop">
+    <div class="gate-card">
+      <div class="lock-badge">🔐</div>
+      <h2 style="margin:0 0 8px;">동아리 회원 인증</h2>
+      <p class="muted" style="margin:0 0 16px;line-height:1.5;">
+        외부인 접근 방지를 위해 <strong style="color:var(--indigo);">사전 등록된 동아리 회원</strong>만 입장할 수 있습니다.<br/>
+        본인의 등록된 이름을 입력해주세요.
+      </p>
+      <div style="text-align:left;font-size:12px;font-weight:700;color:#374151;">회원 이름</div>
+      <input id="gateName" class="gate-input" placeholder="예: 홍길동, 일지매, 심봉사" />
+      <button class="primary gate-btn" onclick="enterApp()">인증 후 입장하기</button>
       <div id="gateErr" class="err"></div>
+      <hr style="border:none;border-top:1px solid var(--line);margin:18px 0 14px;" />
+      <button class="ghost" style="color:var(--indigo);" onclick="manageMembers()">⚙️ 등록 회원 명단 관리 (관리자)</button>
     </div>
   </div>
 
-  <div id="receiptModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeReceiptModal()">
+  <!-- 영수증 모달 -->
+  <div id="receiptModal" class="backdrop hidden" onclick="if(event.target===this)closeReceiptModal()">
     <div class="card modal-card">
       <div class="card-head">
         <strong id="receiptTitle">영수증 미리보기</strong>
@@ -244,139 +222,205 @@
       <img id="receiptImg" alt="영수증 이미지" />
       <div class="row" style="margin-bottom:0;justify-content:flex-end;">
         <a id="receiptDownloadLink" download target="_blank" rel="noopener">
-          <button class="primary" type="button">다운로드</button>
+          <button class="primary" type="button">⬇️ 다운로드</button>
         </a>
       </div>
     </div>
   </div>
 
-  <div class="app-shell">
+  <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <span class="brand-title">동아리 앱</span>
-        <span id="currentUserBadge" class="pill ok">미확인</span>
+        <div class="brand-mark">동</div>
+        <div>
+          <div class="brand-title-row">
+            <span class="brand-title">동아리 아지트</span>
+            <span class="chip-ok">인증됨</span>
+          </div>
+          <div class="brand-sub">등록 회원 전용 · 실시간 시트 연동</div>
+        </div>
       </div>
-      <div class="actions">
-        <button onclick="openGate()">이름 변경</button>
-        <button onclick="manageMembers()">회원관리</button>
-        <button onclick="syncAll()">새로고침</button>
+      <div class="top-actions">
+        <button class="ghost" onclick="manageMembers()">회원관리</button>
+        <span class="user-pill">👤 <span id="currentUserBadge">미확인</span></span>
+        <button class="ghost" onclick="openGate()">전환</button>
+        <button class="ghost" onclick="syncAll()">새로고침</button>
       </div>
     </header>
 
-    <div class="status-strip">
-      <span id="statusBar">스프레드시트 동기화 중...</span>
-      <span>스케줄 막대 클릭 시 삭제</span>
+    <div class="seg-tabs" style="margin-top:16px;">
+      <button id="tab-schedule" class="active" onclick="switchTab('schedule')">🗓️ 스케줄러</button>
+      <button id="tab-board" onclick="switchTab('board')">📋 게시판</button>
+      <button id="tab-ledger" onclick="switchTab('ledger')">💰 회비 내역</button>
     </div>
 
-    <nav class="seg-tabs">
-      <button id="tab-schedule" class="active" onclick="switchTab('schedule')">스케줄러</button>
-      <button id="tab-board" onclick="switchTab('board')">게시판</button>
-      <button id="tab-ledger" onclick="switchTab('ledger')">회비내역</button>
-    </nav>
+    <div class="status-line">
+      <span id="statusBar">스프레드시트 동기화 중...</span>
+      <span>간트 막대 클릭 시 삭제</span>
+    </div>
 
+    <!-- 스케줄러 -->
     <section id="view-schedule">
       <div class="card">
         <div class="card-head">
-          <button onclick="shiftMonth(-1)">◀ 이전달</button>
-          <strong id="calLabel"></strong>
-          <button onclick="shiftMonth(1)">다음달 ▶</button>
+          <div class="row" style="margin:0;gap:12px;">
+            <button class="ghost" onclick="shiftMonth(-1)">‹</button>
+            <strong id="calLabel" style="font-size:18px;"></strong>
+            <button class="ghost" onclick="shiftMonth(1)">›</button>
+          </div>
+          <span class="muted">날짜 선택 후 시간 등록</span>
+        </div>
+        <div class="legend-bar">
+          <span>날짜를 눌러 시간대 겹침을 확인하세요</span>
+          <span><i class="dot-mint"></i> 최다 인원 &nbsp; <i class="dot-indigo"></i> 가능 인원</span>
+        </div>
+        <div class="dow-grid">
+          <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
         </div>
         <div id="calGrid" class="cal-grid"></div>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <strong id="selectedDateLabel">날짜 선택</strong>
-          <span id="overlapBadge" class="pill ok">등록 없음</span>
+          <div>
+            <span class="pin-chip">선택된 날짜</span>
+            <h3 id="selectedDateLabel" style="margin:6px 0 0;"></h3>
+          </div>
+          <span id="overlapBadge" class="chip-ok">0명 가능</span>
         </div>
-        <div class="row">
-          <label class="muted">시작 <input id="slotStart" type="time" value="10:00" /></label>
-          <label class="muted">종료 <input id="slotEnd" type="time" value="13:00" /></label>
-          <button class="primary" onclick="addScheduleSlot()">+ 내 시간 추가</button>
+
+        <div class="golden-banner">
+          <span style="font-size:22px;">✨</span>
+          <div>
+            <div style="font-size:12px;font-weight:700;">가장 많은 인원이 겹치는 황금 시간대</div>
+            <div id="goldenText" style="font-size:15px;font-weight:800;">등록된 시간대가 없습니다</div>
+          </div>
         </div>
-        <div class="gantt-axis">
-          <span>09:00</span><span>12:00</span><span>15:00</span><span>18:00</span><span>21:00</span><span>23:00</span>
+
+        <div class="card-head" style="margin-bottom:8px;">
+          <strong>📊 참여 가능 시간 간트 차트 (09:00 ~ 23:00)</strong>
+          <span class="muted">막대 클릭 시 삭제</span>
         </div>
-        <div id="ganttArea"></div>
+        <div class="gantt-box">
+          <div class="gantt-head">
+            <span>부원명</span><span>9시</span><span>12시</span><span>15시</span><span>18시</span><span>21시</span><span>23시</span>
+          </div>
+          <div id="ganttArea"></div>
+        </div>
+
+        <div style="margin-top:18px;">
+          <strong style="display:block;margin-bottom:8px;">내 가능 시간 등록하기 (동일 날짜 다중 추가 가능)</strong>
+          <div class="preset-row">
+            <button class="preset-btn" type="button" onclick="setPreset('09:00','22:00')">종일 (09~22시)</button>
+            <button class="preset-btn" type="button" onclick="setPreset('09:00','13:00')">오전 (09~13시)</button>
+            <button class="preset-btn" type="button" onclick="setPreset('13:00','18:00')">오후 (13~18시)</button>
+            <button class="preset-btn" type="button" onclick="setPreset('18:00','22:00')">저녁 (18~22시)</button>
+          </div>
+          <div class="row">
+            <label class="muted" style="flex:1;">시작 시간 <input id="slotStart" type="time" value="10:00" style="width:100%;margin-top:4px;" /></label>
+            <label class="muted" style="flex:1;">종료 시간 <input id="slotEnd" type="time" value="13:00" style="width:100%;margin-top:4px;" /></label>
+          </div>
+          <button class="primary" style="width:100%;padding:13px;" onclick="addScheduleSlot()">+ 가능 시간 등록하기</button>
+        </div>
       </div>
     </section>
 
+    <!-- 게시판 -->
     <section id="view-board" style="display:none;">
       <div class="card">
+        <div class="card-head">
+          <div>
+            <h3 style="margin:0;">동아리 게시판</h3>
+            <div class="muted">공지 및 자유로운 소식을 공유하고 수정할 수 있어요</div>
+          </div>
+          <button class="ghost" onclick="resetPostForm()">입력 초기화</button>
+        </div>
         <input id="postId" type="hidden" />
-        <div class="row"><input id="postTitle" placeholder="제목" style="flex:1;" /></div>
+        <div class="row">
+          <input id="postTitle" placeholder="제목 (예: 📌 12월 정기 모임 안내)" style="flex:1;" />
+          <label class="muted"><input id="postPinned" type="checkbox" /> 중요 공지</label>
+        </div>
         <textarea id="postContent" placeholder="게시판 내용을 입력하세요."></textarea>
-        <div class="row" style="margin-top:10px;margin-bottom:0;">
-          <button class="primary" onclick="savePost()">저장</button>
-          <button onclick="resetPostForm()">초기화</button>
+        <div class="row" style="margin-top:10px;margin-bottom:0;justify-content:flex-end;">
+          <button class="primary" onclick="savePost()">+ 글 저장</button>
         </div>
       </div>
       <div id="postList"></div>
     </section>
 
+    <!-- 회비내역 -->
     <section id="view-ledger" style="display:none;">
-      <div class="card">
-        <div class="row">
-          <button id="ledgerModeAll" class="active" onclick="setLedgerMode('all')">전체 내역</button>
-          <button id="ledgerModeMonthly" onclick="setLedgerMode('monthly')">월별·사용자별 지출</button>
+      <div class="balance-banner">
+        <div class="balance-top">
+          <span style="font-size:13px;opacity:.92;">현재 동아리 회비 잔액</span>
+          <span style="background:rgba(255,255,255,.2);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;">투명 회계장부</span>
         </div>
+        <div id="balanceValue" class="balance-amount">0원</div>
+        <div class="balance-subgrid">
+          <div class="balance-box">
+            <div style="font-size:12px;opacity:.9;">총 수입 (+)</div>
+            <div id="totalIncome" style="font-size:18px;font-weight:800;margin-top:4px;">+0원</div>
+          </div>
+          <div class="balance-box">
+            <div style="font-size:12px;opacity:.9;">총 지출 (-)</div>
+            <div id="totalExpense" style="font-size:18px;font-weight:800;margin-top:4px;">-0원</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3 style="margin:0;">입출금 상세 내역</h3>
+            <div class="muted">영수증 첨부 및 월별·회원별 지출을 확인하세요</div>
+          </div>
+          <div class="seg-tabs" style="margin:0;padding:4px;">
+            <button id="ledgerModeAll" class="active" style="padding:8px 12px;font-size:12px;" onclick="setLedgerMode('all')">전체 내역</button>
+            <button id="ledgerModeMonthly" style="padding:8px 12px;font-size:12px;" onclick="setLedgerMode('monthly')">월별·사용자별 지출</button>
+          </div>
+        </div>
+
         <div class="row" style="margin-bottom:0;">
-          <select id="txType"><option value="지출">지출</option><option value="수입">수입</option></select>
+          <select id="txType"><option value="지출">지출 (-)</option><option value="수입">수입 (+)</option></select>
           <input id="txDate" type="date" />
-          <input id="txAmount" placeholder="금액 (예: 100,000)" oninput="formatCommaInput(this)" />
+          <input id="txAmount" placeholder="금액 (예: 100,000)" oninput="formatCommaInput(this)" style="width:150px;" />
           <input id="txMemo" placeholder="내역 메모" style="flex:1;min-width:160px;" />
           <input id="txReceipt" type="file" accept="image/*" />
-          <button class="primary" onclick="saveTransaction()">등록</button>
+          <button class="primary" onclick="saveTransaction()">+ 내역 추가</button>
         </div>
       </div>
 
       <div id="monthlySummaryCard" class="card" style="display:none;">
         <div class="card-head">
-          <button onclick="shiftLedgerMonth(-1)">◀ 이전달</button>
-          <strong id="ledgerMonthLabel"></strong>
-          <button onclick="shiftLedgerMonth(1)">다음달 ▶</button>
+          <button class="ghost" onclick="shiftLedgerMonth(-1)">‹ 이전달</button>
+          <strong id="ledgerMonthLabel" style="font-size:16px;"></strong>
+          <button class="ghost" onclick="shiftLedgerMonth(1)">다음달 ›</button>
         </div>
         <div id="ledgerMonthStats"></div>
       </div>
 
-      <div class="card">
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>날짜</th><th>구분</th><th>작성자</th><th>금액</th><th>내역</th><th>영수증</th><th>삭제</th></tr>
-            </thead>
-            <tbody id="txBody"></tbody>
-          </table>
-        </div>
-      </div>
+      <div id="txList"></div>
     </section>
   </div>
 
 <script>
-// 기존 index.html에 넣어둔 Apps Script 배포 URL을 그대로 유지하세요.
+// 기존에 배포해 둔 Apps Script URL을 그대로 유지하세요.
 const API_URL = 'https://script.google.com/macros/s/AKfycbwGLdwxeQJN_28u1J3NOnZOD-DIVINt_SsdzdhU5_rK8mW-N6SWpxaZlZ33V3ipsAc2/exec';
+const BAR_COLORS = ['#4b47e6', '#ea8c00', '#0284c7', '#0d9488', '#7c3aed'];
 
 const state = {
   user: localStorage.getItem('club_user') || '',
-  members: [],
-  schedules: [],
-  posts: [],
-  transactions: [],
-  calDate: new Date(),
-  selectedDate: toYmd(new Date()),
-  ledgerMode: 'all',
-  ledgerMonth: new Date()
+  members: [], schedules: [], posts: [], transactions: [],
+  calDate: new Date(), selectedDate: toYmd(new Date()),
+  ledgerMode: 'all', ledgerMonth: new Date()
 };
 
 function toYmd(d) {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 function nowStamp() {
   const d = new Date();
-  return `${toYmd(d)} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
 }
 function formatCommaInput(el) {
   const digits = el.value.replace(/[^\d]/g, '');
@@ -384,17 +428,13 @@ function formatCommaInput(el) {
 }
 function setStatus(msg) { document.getElementById('statusBar').textContent = msg; }
 
-async function apiGetAll() {
-  const res = await fetch(`${API_URL}?action=all`);
-  return res.json();
-}
+async function apiGetAll() { return (await fetch(`${API_URL}?action=all`)).json(); }
 async function apiPost(payload) {
-  const res = await fetch(API_URL, {
+  return (await fetch(API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify(payload)
-  });
-  return res.json();
+  })).json();
 }
 
 async function syncAll() {
@@ -408,7 +448,7 @@ async function syncAll() {
     state.transactions = data.transactions || [];
     renderAll();
     setStatus(`동기화 완료 (${nowStamp()})`);
-  } catch (e) {
+  } catch {
     setStatus('동기화 실패: Apps Script 배포 권한과 URL을 확인하세요.');
   }
 }
@@ -432,8 +472,7 @@ function enterApp() {
 async function manageMembers() {
   const input = prompt('등록 회원 이름을 쉼표로 입력하세요.', state.members.join(', '));
   if (input === null) return;
-  const list = input.split(',').map(s => s.trim()).filter(Boolean);
-  await apiPost({ action: 'saveMembers', members: list });
+  await apiPost({ action: 'saveMembers', members: input.split(',').map(s => s.trim()).filter(Boolean) });
   await syncAll();
 }
 function switchTab(tab) {
@@ -442,133 +481,139 @@ function switchTab(tab) {
     document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
   });
 }
-function shiftMonth(delta) {
-  state.calDate = new Date(state.calDate.getFullYear(), state.calDate.getMonth() + delta, 1);
-  renderCalendar();
-}
+function shiftMonth(d) { state.calDate = new Date(state.calDate.getFullYear(), state.calDate.getMonth() + d, 1); renderCalendar(); }
+function toMin(t) { const [h, m] = String(t).split(':').map(Number); return (h || 0) * 60 + (m || 0); }
+function minToStr(m) { return `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`; }
+function setPreset(s, e) { document.getElementById('slotStart').value = s; document.getElementById('slotEnd').value = e; }
+
 function renderCalendar() {
-  const y = state.calDate.getFullYear();
-  const m = state.calDate.getMonth();
+  const y = state.calDate.getFullYear(), m = state.calDate.getMonth();
   document.getElementById('calLabel').textContent = `${y}년 ${m + 1}월`;
-  const firstDay = new Date(y, m, 1).getDay();
-  const lastDate = new Date(y, m + 1, 0).getDate();
+  const firstDay = new Date(y, m, 1).getDay(), lastDate = new Date(y, m + 1, 0).getDate();
+  const counts = {};
+  for (let d = 1; d <= lastDate; d++) {
+    const ymd = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    counts[ymd] = new Set(state.schedules.filter(s => String(s.date) === ymd).map(s => s.member)).size;
+  }
+  const maxCnt = Math.max(0, ...Object.values(counts));
   const grid = document.getElementById('calGrid');
   grid.innerHTML = '';
-
   for (let i = 0; i < firstDay; i++) grid.appendChild(document.createElement('div'));
   for (let d = 1; d <= lastDate; d++) {
-    const ymd = `${y}-${String(m + 1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    const count = new Set(state.schedules.filter(s => String(s.date) === ymd).map(s => s.member)).size;
+    const ymd = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const c = counts[ymd] || 0;
     const btn = document.createElement('button');
-    btn.className = `day-btn ${ymd === state.selectedDate ? 'selected' : ''}`;
-    btn.innerHTML = `<span>${d}</span><span class="muted">${count ? count + '명' : '-'}</span>`;
+    btn.className = `day-btn ${c ? 'has-people' : ''} ${maxCnt > 0 && c === maxCnt ? 'top-day' : ''} ${ymd === state.selectedDate ? 'selected' : ''}`;
+    btn.innerHTML = `<span>${d}</span>${c ? `<span class="day-cnt">${c}명</span>` : ''}`;
     btn.onclick = () => { state.selectedDate = ymd; renderCalendar(); renderGantt(); };
     grid.appendChild(btn);
   }
 }
-function toMin(t) {
-  const [h, m] = String(t).split(':').map(Number);
-  return (h || 0) * 60 + (m || 0);
-}
+
 function renderGantt() {
-  document.getElementById('selectedDateLabel').textContent = `${state.selectedDate} 가능 시간`;
+  const dObj = new Date(state.selectedDate + 'T00:00:00');
+  const dow = ['일','월','화','수','목','금','토'][dObj.getDay()] || '';
+  document.getElementById('selectedDateLabel').textContent = `${state.selectedDate.replace(/-/g,'년 ').replace(/(\d+)$/,'$1일')} (${dow})`;
   const items = state.schedules.filter(s => String(s.date) === state.selectedDate);
-  const minStart = 9 * 60;
-  const maxEnd = 23 * 60;
-  const span = maxEnd - minStart;
+  const memberSet = new Set(items.map(s => s.member));
+  document.getElementById('overlapBadge').textContent = `${memberSet.size}명 가능`;
+
+  const minStart = 9 * 60, maxEnd = 23 * 60, span = maxEnd - minStart;
+  let bestCount = 0, bestRange = null, curStart = null;
+  for (let t = minStart; t < maxEnd; t += 30) {
+    const cnt = new Set(items.filter(s => toMin(s.start) <= t && t < toMin(s.end)).map(s => s.member)).size;
+    if (cnt > bestCount) { bestCount = cnt; curStart = t; bestRange = [t, t + 30]; }
+    else if (cnt === bestCount && cnt > 0 && curStart !== null && t === bestRange[1]) { bestRange[1] = t + 30; }
+    else { curStart = null; }
+  }
+  document.getElementById('goldenText').textContent = bestCount >= 2 && bestRange
+    ? `${minToStr(bestRange[0])}~${minToStr(bestRange[1])} (${bestCount}명 동시 가능)`
+    : (items.length ? '겹치는 시간대가 아직 없습니다' : '등록된 시간대가 없습니다');
 
   const byMember = {};
-  items.forEach(it => {
-    if (!byMember[it.member]) byMember[it.member] = [];
-    byMember[it.member].push(it);
-  });
-
+  items.forEach(it => { (byMember[it.member] = byMember[it.member] || []).push(it); });
   const area = document.getElementById('ganttArea');
-  area.innerHTML = '';
-  Object.entries(byMember).forEach(([member, slots]) => {
+  area.innerHTML = Object.entries(byMember).length ? '' : '<div class="muted" style="padding:18px;text-align:center;">아직 등록된 시간이 없습니다.</div>';
+  Object.entries(byMember).forEach(([member, slots], idx) => {
     const row = document.createElement('div');
     row.className = 'gantt-row';
     const track = document.createElement('div');
     track.className = 'gantt-track';
+    const color = BAR_COLORS[idx % BAR_COLORS.length];
     slots.forEach(slot => {
       const left = Math.max(0, ((toMin(slot.start) - minStart) / span) * 100);
-      const width = Math.max(4, ((toMin(slot.end) - toMin(slot.start)) / span) * 100);
+      const width = Math.max(6, ((toMin(slot.end) - toMin(slot.start)) / span) * 100);
       const bar = document.createElement('div');
       bar.className = 'gantt-bar';
-      bar.style.left = `${left}%`;
-      bar.style.width = `${width}%`;
+      bar.style.cssText = `left:${left}%;width:${width}%;background:${color};`;
       bar.textContent = `${slot.start}~${slot.end}`;
       bar.onclick = async () => {
-        if (!confirm('이 시간대를 삭제할까요?')) return;
+        if (!confirm(`${member}님의 ${slot.start}~${slot.end} 시간대를 삭제할까요?`)) return;
         await apiPost({ action: 'deleteSchedule', id: slot.id });
         await syncAll();
       };
       track.appendChild(bar);
     });
-    row.innerHTML = `<strong>${member}</strong>`;
+    row.innerHTML = `<div class="gantt-member"><span>${member}</span><span class="muted">${slots.length}개</span></div>`;
     row.appendChild(track);
     area.appendChild(row);
   });
-
-  const bestCount = Math.max(0, ...Array.from({ length: span / 30 }, (_, i) => {
-    const t = minStart + i * 30;
-    return new Set(items.filter(s => toMin(s.start) <= t && t < toMin(s.end)).map(s => s.member)).size;
-  }));
-  document.getElementById('overlapBadge').textContent = bestCount ? `최대 동시 ${bestCount}명` : '등록 없음';
 }
+
 async function addScheduleSlot() {
-  const start = document.getElementById('slotStart').value;
-  const end = document.getElementById('slotEnd').value;
+  const start = document.getElementById('slotStart').value, end = document.getElementById('slotEnd').value;
   if (!start || !end || toMin(end) <= toMin(start)) return alert('종료 시간은 시작 시간보다 늦어야 합니다.');
-  const item = { id: String(Date.now()), date: state.selectedDate, member: state.user, start, end, updatedAt: nowStamp() };
-  await apiPost({ action: 'upsertSchedule', item });
+  await apiPost({ action: 'upsertSchedule', item: { id: String(Date.now()), date: state.selectedDate, member: state.user, start, end, updatedAt: nowStamp() } });
   await syncAll();
 }
+
 function resetPostForm() {
   document.getElementById('postId').value = '';
   document.getElementById('postTitle').value = '';
   document.getElementById('postContent').value = '';
+  document.getElementById('postPinned').checked = false;
 }
 async function savePost() {
   const idInput = document.getElementById('postId').value;
   const title = document.getElementById('postTitle').value.trim();
   const content = document.getElementById('postContent').value.trim();
+  const pinned = document.getElementById('postPinned').checked;
   if (!title || !content) return alert('제목과 내용을 입력하세요.');
   const existing = state.posts.find(p => String(p.id) === String(idInput));
   const stamp = nowStamp();
-  const item = {
-    id: existing ? existing.id : String(Date.now()),
-    title,
-    content,
-    author: existing ? existing.author : state.user,
-    createdAt: existing ? existing.createdAt : stamp,
-    updatedAt: existing ? stamp : ''
-  };
-  await apiPost({ action: 'upsertPost', item });
+  await apiPost({
+    action: 'upsertPost',
+    item: {
+      id: existing ? existing.id : String(Date.now()),
+      title: pinned && !title.startsWith('📌') ? `📌 ${title}` : title,
+      content,
+      author: existing ? existing.author : state.user,
+      createdAt: existing ? existing.createdAt : stamp,
+      updatedAt: existing ? stamp : ''
+    }
+  });
   resetPostForm();
   await syncAll();
 }
 function renderPosts() {
   const box = document.getElementById('postList');
-  box.innerHTML = '';
-  state.posts.slice().reverse().forEach(p => {
-    const card = document.createElement('div');
-    card.className = 'card';
-    card.innerHTML = `
+  box.innerHTML = state.posts.slice().reverse().map(p => `
+    <div class="card">
       <div class="card-head">
-        <strong>${p.title || '-'}</strong>
-        <span class="pill">${p.author || '-'}</span>
-      </div>
-      <p style="white-space:pre-wrap;margin:4px 0 12px;">${p.content || ''}</p>
-      <div class="card-head" style="margin-bottom:0;">
-        <span class="muted">작성: ${p.createdAt || '-'}${p.updatedAt ? ' · 수정: ' + p.updatedAt : ''}</span>
-        <div class="actions">
-          <button onclick="editPost('${p.id}')">수정</button>
-          <button class="danger" onclick="deletePost('${p.id}')">삭제</button>
+        <span class="pin-chip">${String(p.title || '').includes('📌') ? '📌 중요 공지' : '자유 글'}</span>
+        <div class="top-actions">
+          <button class="ghost" onclick="editPost('${p.id}')">수정</button>
+          <button class="ghost danger" onclick="deletePost('${p.id}')">삭제</button>
         </div>
-      </div>`;
-    box.appendChild(card);
-  });
+      </div>
+      <h3 style="margin:0 0 8px;">${p.title || '-'}</h3>
+      <p style="white-space:pre-wrap;margin:0 0 14px;color:#334155;">${p.content || ''}</p>
+      <div style="border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;" class="muted">
+        <span>작성자: <strong style="color:var(--text);">${p.author || '-'}</strong></span>
+        <span>작성: ${p.createdAt || '-'}${p.updatedAt ? ` · <strong style="color:var(--indigo);">수정: ${p.updatedAt}</strong>` : ''}</span>
+      </div>
+    </div>
+  `).join('');
 }
 function editPost(id) {
   const p = state.posts.find(x => String(x.id) === String(id));
@@ -576,11 +621,10 @@ function editPost(id) {
   document.getElementById('postId').value = p.id;
   document.getElementById('postTitle').value = p.title;
   document.getElementById('postContent').value = p.content;
+  document.getElementById('postPinned').checked = String(p.title).includes('📌');
 }
-async function deletePost(id) {
-  await apiPost({ action: 'deletePost', id });
-  await syncAll();
-}
+async function deletePost(id) { await apiPost({ action: 'deletePost', id }); await syncAll(); }
+
 function setLedgerMode(mode) {
   state.ledgerMode = mode;
   document.getElementById('ledgerModeAll').classList.toggle('active', mode === 'all');
@@ -588,16 +632,13 @@ function setLedgerMode(mode) {
   document.getElementById('monthlySummaryCard').style.display = mode === 'monthly' ? 'block' : 'none';
   renderLedger();
 }
-function shiftLedgerMonth(delta) {
-  state.ledgerMonth = new Date(state.ledgerMonth.getFullYear(), state.ledgerMonth.getMonth() + delta, 1);
-  renderLedger();
-}
+function shiftLedgerMonth(d) { state.ledgerMonth = new Date(state.ledgerMonth.getFullYear(), state.ledgerMonth.getMonth() + d, 1); renderLedger(); }
 function fileToBase64(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result).split(',')[1]);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result).split(',')[1]);
+    r.onerror = rej;
+    r.readAsDataURL(file);
   });
 }
 async function saveTransaction() {
@@ -611,17 +652,15 @@ async function saveTransaction() {
     receiptName = f.name;
     receiptMime = f.type || 'image/jpeg';
   }
-  const item = {
-    id: String(Date.now()),
-    type: document.getElementById('txType').value,
-    amount,
-    member: state.user,
-    date: document.getElementById('txDate').value || toYmd(new Date()),
-    memo: document.getElementById('txMemo').value.trim(),
-    receiptUrl: '',
-    receiptName: ''
-  };
-  await apiPost({ action: 'upsertTransaction', item, receiptBase64, receiptName, receiptMime });
+  await apiPost({
+    action: 'upsertTransaction',
+    item: {
+      id: String(Date.now()), type: document.getElementById('txType').value, amount,
+      member: state.user, date: document.getElementById('txDate').value || toYmd(new Date()),
+      memo: document.getElementById('txMemo').value.trim(), receiptUrl: '', receiptName: ''
+    },
+    receiptBase64, receiptName, receiptMime
+  });
   document.getElementById('txAmount').value = '';
   document.getElementById('txMemo').value = '';
   fileInput.value = '';
@@ -630,60 +669,66 @@ async function saveTransaction() {
 function openReceiptModal(url, name) {
   document.getElementById('receiptTitle').textContent = name || '영수증 미리보기';
   document.getElementById('receiptImg').src = url;
-  const link = document.getElementById('receiptDownloadLink');
-  link.href = url;
-  link.setAttribute('download', name || 'receipt');
+  const a = document.getElementById('receiptDownloadLink');
+  a.href = url; a.setAttribute('download', name || 'receipt');
   document.getElementById('receiptModal').classList.remove('hidden');
 }
-function closeReceiptModal() {
-  document.getElementById('receiptModal').classList.add('hidden');
-}
+function closeReceiptModal() { document.getElementById('receiptModal').classList.add('hidden'); }
+
 function renderLedger() {
-  const y = state.ledgerMonth.getFullYear();
-  const m = String(state.ledgerMonth.getMonth() + 1).padStart(2, '0');
-  const ym = `${y}-${m}`;
+  const income = state.transactions.filter(t => t.type === '수입').reduce((a, t) => a + Number(t.amount || 0), 0);
+  const expense = state.transactions.filter(t => t.type === '지출').reduce((a, t) => a + Number(t.amount || 0), 0);
+  document.getElementById('balanceValue').textContent = `${(income - expense).toLocaleString('ko-KR')}원`;
+  document.getElementById('totalIncome').textContent = `+${income.toLocaleString('ko-KR')}원`;
+  document.getElementById('totalExpense').textContent = `-${expense.toLocaleString('ko-KR')}원`;
+
+  const y = state.ledgerMonth.getFullYear(), m = String(state.ledgerMonth.getMonth() + 1).padStart(2, '0'), ym = `${y}-${m}`;
   document.getElementById('ledgerMonthLabel').textContent = `${y}년 ${Number(m)}월`;
-
-  const monthExpenses = state.transactions.filter(t => t.type === '지출' && String(t.date).startsWith(ym));
-  const totalExp = monthExpenses.reduce((acc, t) => acc + Number(t.amount || 0), 0);
+  const monthExp = state.transactions.filter(t => t.type === '지출' && String(t.date).startsWith(ym));
+  const monthTotal = monthExp.reduce((a, t) => a + Number(t.amount || 0), 0);
   const byUser = {};
-  monthExpenses.forEach(t => { byUser[t.member] = (byUser[t.member] || 0) + Number(t.amount || 0); });
+  monthExp.forEach(t => { byUser[t.member] = (byUser[t.member] || 0) + Number(t.amount || 0); });
   document.getElementById('ledgerMonthStats').innerHTML = `
-    <div class="stats-grid">
-      <div class="stat-box"><div class="muted">이번달 총 지출</div><strong>${totalExp.toLocaleString('ko-KR')}원</strong></div>
-      ${Object.entries(byUser).map(([u, v]) => `<div class="stat-box"><div class="muted">${u}</div><strong>${v.toLocaleString('ko-KR')}원</strong></div>`).join('') || '<div class="stat-box"><span class="muted">지출 내역 없음</span></div>'}
-    </div>`;
+    <div class="row" style="justify-content:space-between;background:var(--surface-soft);padding:12px 16px;border-radius:16px;">
+      <span class="muted">이번달 총 지출</span>
+      <strong style="font-size:18px;color:var(--rose);">-${monthTotal.toLocaleString('ko-KR')}원</strong>
+    </div>
+    ${Object.entries(byUser).map(([u, v]) => `
+      <div style="margin-bottom:8px;">
+        <div class="row" style="justify-content:space-between;margin-bottom:4px;"><strong>${u}</strong><span>${v.toLocaleString('ko-KR')}원</span></div>
+        <div style="height:8px;border-radius:999px;background:#eef2f7;overflow:hidden;">
+          <div style="height:100%;width:${monthTotal ? Math.round((v/monthTotal)*100) : 0}%;background:var(--indigo);"></div>
+        </div>
+      </div>
+    `).join('') || '<div class="muted">해당 월 지출 내역이 없습니다.</div>'}
+  `;
 
-  const rows = state.ledgerMode === 'monthly'
-    ? state.transactions.filter(t => String(t.date).startsWith(ym))
-    : state.transactions;
+  const rows = (state.ledgerMode === 'monthly' ? state.transactions.filter(t => String(t.date).startsWith(ym)) : state.transactions).slice().reverse();
+  document.getElementById('txList').innerHTML = rows.map(t => {
+    const isIn = t.type === '수입';
+    return `
+      <div class="tx-card">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="tx-icon ${isIn ? 'in' : 'out'}">${isIn ? '+' : '-'}</div>
+          <div>
+            <div style="font-weight:800;">${t.memo || t.type}</div>
+            <div class="muted">${t.date || '-'} · 사용자: ${t.member || '-'}</div>
+            ${t.receiptUrl ? `<button class="ghost" style="margin-top:6px;padding:5px 10px;font-size:12px;color:var(--indigo);" onclick="openReceiptModal('${t.receiptUrl}','${t.receiptName || 'receipt'}')">🧾 영수증 보기/저장</button>` : ''}
+          </div>
+        </div>
+        <div class="tx-right">
+          <div class="tx-amt ${isIn ? 'in' : 'out'}">${isIn ? '+' : '-'}${Number(t.amount || 0).toLocaleString('ko-KR')}원</div>
+          <div style="margin-top:6px;"><button class="ghost danger" style="padding:5px 9px;font-size:12px;" onclick="deleteTx('${t.id}')">삭제</button></div>
+        </div>
+      </div>`;
+  }).join('') || '<div class="card muted" style="text-align:center;">표시할 내역이 없습니다.</div>';
+}
+async function deleteTx(id) { await apiPost({ action: 'deleteTransaction', id }); await syncAll(); }
 
-  const tbody = document.getElementById('txBody');
-  tbody.innerHTML = rows.slice().reverse().map(t => `
-    <tr>
-      <td>${t.date || '-'}</td>
-      <td>${t.type || '-'}</td>
-      <td>${t.member || '-'}</td>
-      <td><strong>${Number(t.amount || 0).toLocaleString('ko-KR')}원</strong></td>
-      <td>${t.memo || ''}</td>
-      <td>${t.receiptUrl ? `<button type="button" onclick="openReceiptModal('${t.receiptUrl}','${t.receiptName || 'receipt'}')">보기/저장</button>` : '-'}</td>
-      <td><button class="danger" onclick="deleteTx('${t.id}')">삭제</button></td>
-    </tr>
-  `).join('');
-}
-async function deleteTx(id) {
-  await apiPost({ action: 'deleteTransaction', id });
-  await syncAll();
-}
 function renderAll() {
   document.getElementById('currentUserBadge').textContent = state.user || '미확인';
-  if (!state.user || (state.members.length && !state.members.includes(state.user))) {
-    openGate();
-  }
-  renderCalendar();
-  renderGantt();
-  renderPosts();
-  renderLedger();
+  if (!state.user || (state.members.length && !state.members.includes(state.user))) openGate();
+  renderCalendar(); renderGantt(); renderPosts(); renderLedger();
 }
 document.getElementById('txDate').value = toYmd(new Date());
 syncAll();
